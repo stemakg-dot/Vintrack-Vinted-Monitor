@@ -25,6 +25,7 @@ import Link from "next/link";
 import { useVintedAccount } from "@/components/account-provider";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { displayPrice } from "@/lib/display-price";
 import { CheckoutRunError, runItemCheckout } from "@/lib/open-checkout";
 import { prefillFromListing, purchaseHref } from "@/lib/finance/prefill";
 import {
@@ -423,11 +424,11 @@ function ItemCardComponent({
                     </h3>
                     <div className="listing-prices max-w-[48%] shrink-0 text-right [overflow-wrap:anywhere]">
                         <p className="text-foreground text-base font-semibold tabular-nums">
-                            {item.price || "—"}
+                            {displayPrice(item.price) || "—"}
                         </p>
                         {hasDifferentTotalPrice && (
                             <p className="text-muted-foreground text-[11px] tabular-nums">
-                                {item.total_price} total
+                                {displayPrice(item.total_price)} total
                             </p>
                         )}
                     </div>
@@ -746,12 +747,12 @@ function ItemCardComponent({
                                         </span>
                                         <div className="text-right">
                                             <span className="text-foreground text-base font-semibold">
-                                                €{item.price || "0.00"}
+                                                {displayPrice(item.price) || "€0.00"}
                                             </span>
                                             {hasDifferentTotalPrice && (
                                                 <span className="text-muted-foreground block text-[10px]">
-                                                    Incl. fees: €
-                                                    {item.total_price}
+                                                    Incl. fees:{" "}
+                                                    {displayPrice(item.total_price)}
                                                 </span>
                                             )}
                                         </div>
@@ -855,12 +856,12 @@ function ItemCardComponent({
                                         </span>
                                         <div className="text-right">
                                             <span className="text-foreground text-base font-semibold">
-                                                €{item.price || "0.00"}
+                                                {displayPrice(item.price) || "€0.00"}
                                             </span>
                                             {hasDifferentTotalPrice && (
                                                 <span className="text-muted-foreground block text-[10px]">
-                                                    Incl. fees: €
-                                                    {item.total_price}
+                                                    Incl. fees:{" "}
+                                                    {displayPrice(item.total_price)}
                                                 </span>
                                             )}
                                         </div>

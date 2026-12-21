@@ -8,7 +8,7 @@ export const DEFAULT_QUIET_HOURS_START_MINUTE = 0;
 export const DEFAULT_QUIET_HOURS_END_MINUTE = 7 * 60;
 export const DEFAULT_QUIET_HOURS_MODE = "pause" as const;
 export const DEFAULT_QUIET_HOURS_DELAY_MS = 60_000;
-export const DEFAULT_QUIET_HOURS_TIMEZONE = "Europe/Berlin";
+export const DEFAULT_QUIET_HOURS_TIMEZONE = "Europe/Dublin";
 
 export type QuietHoursMode = "pause" | "slow";
 

@@ -34,7 +34,7 @@ import {
     Cable,
     ExternalLink,
 } from "lucide-react";
-import { ACCOUNT_LINK_REGIONS, REGIONS } from "@/lib/regions";
+import { ACCOUNT_LINK_REGIONS, DEFAULT_REGION, REGIONS } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 import {
     linkVintedAccount,
@@ -202,7 +202,7 @@ export function AccountClient({
                 initialStatus.domain === region.domain ||
                 initialStatus.domain === `www.${region.domain}`,
         );
-        return matchingRegion?.code || "de";
+        return matchingRegion?.code || DEFAULT_REGION;
     });
     const [isVintedIdVisible, setIsVintedIdVisible] = useState(false);
     const [isUnlinkDialogOpen, setIsUnlinkDialogOpen] = useState(false);

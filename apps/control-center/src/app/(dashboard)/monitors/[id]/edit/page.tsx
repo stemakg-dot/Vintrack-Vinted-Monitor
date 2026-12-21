@@ -45,6 +45,7 @@ import { Switch } from "@/components/ui/switch";
 import {
     getRegionCurrencyCode,
     getStatusLocaleForRegionCodes,
+    DEFAULT_REGION,
 } from "@/lib/regions";
 import {
     DEFAULT_QUERY_DELAY_MS,
@@ -145,7 +146,7 @@ export default function EditMonitorPage() {
     const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
     const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
     const [vintedExtraParams, setVintedExtraParams] = useState("");
-    const [selectedRegion, setSelectedRegion] = useState<string>("de");
+    const [selectedRegion, setSelectedRegion] = useState<string>(DEFAULT_REGION);
     const [selectedAllowedCountries, setSelectedAllowedCountries] = useState<
         string[]
     >([]);
@@ -321,7 +322,7 @@ export default function EditMonitorPage() {
                             : [],
                     );
                     setVintedExtraParams(m.vinted_extra_params || "");
-                    setSelectedRegion(m.region || "de");
+                    setSelectedRegion(m.region || DEFAULT_REGION);
                     setSelectedAllowedCountries(
                         m.allowed_countries
                             ? m.allowed_countries.split(",").filter(Boolean)

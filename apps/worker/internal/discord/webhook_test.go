@@ -250,7 +250,7 @@ func TestBuildPriceDropWebhookPayloadShowsOldNewAndSavings(t *testing.T) {
 		t.Fatalf("unexpected fields: %#v", embed["fields"])
 	}
 	values := fmt.Sprint(fields)
-	for _, expected := range []string{"450.00 EUR", "399.99 EUR", "50.01 EUR", "−11.1%", "DE", "#123"} {
+	for _, expected := range []string{"€450.00", "€399.99", "€50.01", "−11.1%", "DE", "#123"} {
 		if !strings.Contains(values, expected) {
 			t.Fatalf("expected %q in fields: %s", expected, values)
 		}
@@ -333,7 +333,7 @@ func TestBuildItemWebhookPayloadCompactUsesMinimalEmbed(t *testing.T) {
 	if embed["title"] != item.Title || embed["url"] != item.URL {
 		t.Fatalf("unexpected compact title or URL: %#v", embed)
 	}
-	if embed["description"] != "**85.00 EUR**\n90.20 EUR total" {
+	if embed["description"] != "**€85.00**\n€90.20 total" {
 		t.Fatalf("unexpected compact price: %#v", embed["description"])
 	}
 	thumbnail := embed["thumbnail"].(map[string]string)
@@ -394,10 +394,36 @@ func TestBuildItemWebhookPayloadUnknownStyleFallsBackToRich(t *testing.T) {
 
 func TestBuildFieldsProvidesStableCoreFields(t *testing.T) {
 	fields := buildFields(model.Item{Price: "10.00 EUR"})
-	if len(fields) != 3 {
-		t.Fatalf("expected three core fields, got %d", len(fields))
+	if len(fields) != 4 {
+		t.Fatalf("expected three core fields and the location, got %d", len(fields))
 	}
 	if fields[1]["value"] != "Not specified" || fields[2]["value"] != "Not specified" {
 		t.Fatalf("expected empty size and condition fallbacks, got %#v", fields)
+	}
+	if fields[3]["name"] != "Location" || fields[3]["value"] != UnknownLocation {
+		t.Fatalf("expected an unknown seller country to be shown, got %#v", fields[3])
+	}
+}
+
+func TestDisplayPriceUsesCurrencySymbols(t *testing.T) {
+	cases := map[string]string{
+		"12.00 EUR": "€12.00", "7.50 GBP": "£7.50", "3.00 USD": "$3.00",
+		"100.00 PLN": "100.00 PLN", "Unknown": "Unknown", "": "",
+	}
+	for input, want := range cases {
+		if got := DisplayPrice(input); got != want {
+			t.Fatalf("DisplayPrice(%q) = %q, want %q", input, got, want)
+		}
+	}
+}
+
+func TestRichAlertShowsTheSellerCountryAndListingTime(t *testing.T) {
+	listed := time.Unix(1_720_000_000, 0).UTC()
+	fields := buildFields(model.Item{Price: "10.00 EUR", Location: "🇮🇪 IE", ListedAt: listed, FoundAt: listed.Add(time.Minute)})
+	values := fmt.Sprint(fields)
+	for _, expected := range []string{"€10.00", "🇮🇪 IE", "Listed", fmt.Sprintf("<t:%d:R>", listed.Unix()), "Detected"} {
+		if !strings.Contains(values, expected) {
+			t.Fatalf("expected %q in fields: %s", expected, values)
+		}
 	}
 }

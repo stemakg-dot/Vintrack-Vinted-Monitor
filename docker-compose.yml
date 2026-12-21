@@ -88,7 +88,7 @@ services:
       - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
-    command: redis-server --appendonly yes --maxmemory ${REDIS_MAXMEMORY:-768mb} --maxmemory-policy allkeys-lfu --stop-writes-on-bgsave-error no
+    command: redis-server --appendonly yes --maxmemory ${REDIS_MAXMEMORY:-128mb} --maxmemory-policy allkeys-lfu --stop-writes-on-bgsave-error no
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -96,7 +96,7 @@ services:
       retries: 5
     # Leave headroom above maxmemory for the AOF rewrite fork, which transiently
     # increases resident memory.
-    mem_limit: ${REDIS_MEM_LIMIT:-896m}
+    mem_limit: ${REDIS_MEM_LIMIT:-192m}
     logging: *default-logging
     restart: unless-stopped
 
@@ -104,7 +104,7 @@ services:
     build:
       context: ./apps/control-center
       dockerfile: Dockerfile
-    image: ghcr.io/jakobaiodev/vintrack-vinted-monitor/control-center:latest
+    image: vintrack-custom/control-center:local
     container_name: vintrack_control_center
     environment:
       # Prisma otherwise derives its pool from the host CPU count, which ignores
@@ -138,6 +138,7 @@ services:
       - GITHUB_SPONSORS_WEBHOOK_SECRET=${GITHUB_SPONSORS_WEBHOOK_SECRET:-}
       - GITHUB_REWARDS_MAINTAINER_TOKEN=${GITHUB_REWARDS_MAINTAINER_TOKEN:-}
       - GITHUB_REWARDS_SYNC_SECRET=${GITHUB_REWARDS_SYNC_SECRET:-}
+      - DISCORD_BOT_SECRET=${DISCORD_BOT_SECRET:-}
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
@@ -150,7 +151,8 @@ services:
     restart: unless-stopped
 
   github-rewards-scheduler:
-    image: ghcr.io/jakobaiodev/vintrack-vinted-monitor/control-center:latest
+    profiles: ["github-rewards"]
+    image: vintrack-custom/control-center:local
     container_name: vintrack_github_rewards_scheduler
     command: ["node", "scripts/github-rewards-scheduler.mjs"]
     environment:
@@ -163,11 +165,29 @@ services:
     logging: *default-logging
     restart: unless-stopped
 
+  discord-bot:
+    image: vintrack-custom/control-center:local
+    container_name: vintrack_discord_bot
+    command: ["node", "scripts/discord-bot.mjs"]
+    environment:
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN:-}
+      - DISCORD_BOT_SECRET=${DISCORD_BOT_SECRET:-}
+      - DISCORD_BOT_GUILD_ID=${DISCORD_BOT_GUILD_ID:-}
+      - DISCORD_BOT_ALLOWED_USER_IDS=${DISCORD_BOT_ALLOWED_USER_IDS:-}
+      - AUTH_ALLOWED_DISCORD_IDS=${AUTH_ALLOWED_DISCORD_IDS:-}
+      - DISCORD_BOT_API_URL=http://control-center:3000/api/internal/discord-bot
+    depends_on:
+      control-center:
+        condition: service_started
+    mem_limit: ${DISCORD_BOT_MEM_LIMIT:-128m}
+    logging: *default-logging
+    restart: unless-stopped
+
   control-center-migrate:
     build:
       context: ./apps/control-center
       dockerfile: Dockerfile
-    image: ghcr.io/jakobaiodev/vintrack-vinted-monitor/control-center:latest
+    image: vintrack-custom/control-center:local
     container_name: vintrack_migrate
     command: ["sh", "-c", "npx prisma migrate deploy"]
     environment:
@@ -182,7 +202,7 @@ services:
     build:
       context: ./apps/vinted-service
       dockerfile: Dockerfile
-    image: ghcr.io/jakobaiodev/vintrack-vinted-monitor/vinted-service:latest
+    image: vintrack-custom/vinted-service:local
     container_name: vintrack_vinted
     environment:
       - REDIS_ADDR=redis:6379
@@ -213,7 +233,7 @@ services:
     build:
       context: ./apps/worker
       dockerfile: Dockerfile
-    image: ghcr.io/jakobaiodev/vintrack-vinted-monitor/worker:latest
+    image: vintrack-custom/worker:local
     container_name: vintrack_worker
     environment:
       - WORKER_ROLE=monitor
@@ -249,8 +269,8 @@ services:
       - DISCOVERY_FREE_CLIENT_POOL_SIZE=${DISCOVERY_FREE_CLIENT_POOL_SIZE:-8}
       - DISCOVERY_FREE_TIMEOUT_MS=${DISCOVERY_FREE_TIMEOUT_MS:-3000}
       - DISCOVERY_FREE_HEDGE_DELAY_MS=${DISCOVERY_FREE_HEDGE_DELAY_MS:-150}
-      - ALERT_WORKERS=${ALERT_WORKERS:-8}
-      - ALERT_DELIVERY_WORKERS=${ALERT_DELIVERY_WORKERS:-16}
+      - ALERT_WORKERS=${ALERT_WORKERS:-4}
+      - ALERT_DELIVERY_WORKERS=${ALERT_DELIVERY_WORKERS:-4}
       # Individual item pages are intentionally handled by a small dedicated
       # pool: responses are large and must not compete with catalog monitors.
       - PRICE_WATCH_WORKERS=${PRICE_WATCH_WORKERS:-4}
@@ -260,9 +280,9 @@ services:
       - PRICE_WATCH_HTML_LIMIT_BYTES=${PRICE_WATCH_HTML_LIMIT_BYTES:-3145728}
       - TELEGRAM_GLOBAL_RATE_PER_SECOND=${TELEGRAM_GLOBAL_RATE_PER_SECOND:-25}
       - TELEGRAM_GLOBAL_BURST=${TELEGRAM_GLOBAL_BURST:-25}
-      - ENRICHMENT_WORKERS=${ENRICHMENT_WORKERS:-48}
+      - ENRICHMENT_WORKERS=${ENRICHMENT_WORKERS:-8}
       - SELLER_ENRICHMENT_TIMEOUT_MS=${SELLER_ENRICHMENT_TIMEOUT_MS:-4500}
-      - SELLER_CLIENT_POOL_SIZE=${SELLER_CLIENT_POOL_SIZE:-16}
+      - SELLER_CLIENT_POOL_SIZE=${SELLER_CLIENT_POOL_SIZE:-4}
       - FREE_SELLER_CLIENT_POOL_SIZE=${FREE_SELLER_CLIENT_POOL_SIZE:-50}
       - FREE_SELLER_MAX_REQUESTS_PER_PROXY_SECOND=${FREE_SELLER_MAX_REQUESTS_PER_PROXY_SECOND:-0.5}
       - SELLER_CACHE_TTL_MINUTES=${SELLER_CACHE_TTL_MINUTES:-30}
@@ -292,7 +312,7 @@ services:
     build:
       context: ./apps/worker
       dockerfile: Dockerfile
-    image: ghcr.io/jakobaiodev/vintrack-vinted-monitor/worker:latest
+    image: vintrack-custom/worker:local
     container_name: vintrack_id_scanner
     environment:
       - WORKER_ROLE=id-scanner
@@ -327,7 +347,7 @@ services:
     build:
       context: ./apps/worker
       dockerfile: Dockerfile
-    image: ghcr.io/jakobaiodev/vintrack-vinted-monitor/worker:latest
+    image: vintrack-custom/worker:local
     container_name: vintrack_proxy_maintainer
     environment:
       - WORKER_ROLE=proxy-maintainer
@@ -342,6 +362,7 @@ services:
       - MONITOR_RUN_RETENTION_HOURS=${MONITOR_RUN_RETENTION_HOURS:-24}
       - MONITOR_RUN_STATS_RETENTION_DAYS=${MONITOR_RUN_STATS_RETENTION_DAYS:-90}
       - DETECTION_RETENTION_DAYS=${DETECTION_RETENTION_DAYS:-14}
+      - ITEM_RETENTION_DAYS=${ITEM_RETENTION_DAYS:-60}
       - PREINDEX_PROBE_RETENTION_HOURS=${PREINDEX_PROBE_RETENTION_HOURS:-48}
       - PREINDEX_SAMPLE_RETENTION_DAYS=${PREINDEX_SAMPLE_RETENTION_DAYS:-14}
       - FREE_PROXY_HEALTH_CONCURRENCY=${FREE_PROXY_HEALTH_CONCURRENCY:-64}

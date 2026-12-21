@@ -23,7 +23,7 @@ import {
 import { registerRewardPromptReached } from "@/lib/github-rewards.server";
 import { getFreeProxyPoolHealth } from "@/lib/free-proxy-health";
 import { getMonitorPreset } from "@/lib/monitor-presets";
-import { REGIONS } from "@/lib/regions";
+import { DEFAULT_REGION, REGIONS } from "@/lib/regions";
 import { logAuditEvent } from "@/lib/audit";
 import { getNextDemoMonitorExpiry } from "@/lib/demo-monitor";
 import {
@@ -201,7 +201,7 @@ export async function createMonitor(
     const catalogIds = videoGamePlatformIds
         ? VIDEO_GAME_PLATFORM_CATALOG_ID
         : requestedCatalogIds;
-    const region = (formData.get("region") as string) || "de";
+    const region = (formData.get("region") as string) || DEFAULT_REGION;
     const allowedCountries =
         (formData.get("allowed_countries") as string) || null;
     const { minSellerRating, minSellerRatingCount } =
@@ -817,7 +817,7 @@ export async function updateMonitor(id: number, formData: FormData) {
     const catalogIds = videoGamePlatformIds
         ? VIDEO_GAME_PLATFORM_CATALOG_ID
         : requestedCatalogIds;
-    const region = (formData.get("region") as string) || "de";
+    const region = (formData.get("region") as string) || DEFAULT_REGION;
     const allowedCountries =
         (formData.get("allowed_countries") as string) || null;
     const { minSellerRating, minSellerRatingCount } =
@@ -1020,7 +1020,7 @@ export async function updateMonitorAndReturn(
     const catalogIds = videoGamePlatformIds
         ? VIDEO_GAME_PLATFORM_CATALOG_ID
         : requestedCatalogIds;
-    const region = (formData.get("region") as string) || "de";
+    const region = (formData.get("region") as string) || DEFAULT_REGION;
     const allowedCountries =
         (formData.get("allowed_countries") as string) || null;
     const { minSellerRating, minSellerRatingCount } =

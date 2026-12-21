@@ -23,7 +23,7 @@ export type FinanceSettingsView = {
     lastWardrobeSyncAt: string | null;
 };
 
-export const DEFAULT_TIME_ZONE = "Europe/Berlin";
+export const DEFAULT_TIME_ZONE = "Europe/Dublin";
 
 export function isValidTimeZone(value: string) {
     if (!value || value.length > 64) return false;

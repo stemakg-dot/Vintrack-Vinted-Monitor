@@ -1,7 +1,8 @@
 #!/usr/bin/env sh
 # Updates a running instance: backup, new code, new images, migrations, restart.
-# Pass --build to build the images from the checked-out source instead of
-# pulling the published ones. Stops at the first step that fails.
+# This version is customised, so its own images are always built from the
+# checked-out source; only Caddy, Postgres and Redis are downloaded. --build is
+# still accepted. Stops at the first step that fails.
 set -eu
 
 ROOT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
@@ -34,11 +35,8 @@ git pull --ff-only
 
 echo "==> 3/5 Get the images"
 docker compose config --quiet
-if [ "$build" = true ]; then
-    docker compose build
-else
-    docker compose pull
-fi
+docker compose pull caddy postgres redis
+docker compose build
 
 echo "==> 4/5 Apply database migrations"
 docker compose up --no-deps --force-recreate --abort-on-container-exit \

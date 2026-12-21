@@ -1,3 +1,6 @@
+/** New monitors and missing regions use Vinted Ireland. */
+export const DEFAULT_REGION = "ie";
+
 export type Region = {
     code: string;
     label: string;
@@ -118,7 +121,7 @@ export function getRegionLabel(code: string): string {
 }
 
 export function getRegionDomain(code: string): string {
-    return REGIONS_BY_CODE[code]?.domain ?? "vinted.de";
+    return REGIONS_BY_CODE[code]?.domain ?? "vinted.ie";
 }
 
 export function getRegionCurrencyCode(code: string): string {
@@ -126,7 +129,7 @@ export function getRegionCurrencyCode(code: string): string {
 }
 
 export function getRegionTimezone(code: string): string {
-    return TIMEZONE_BY_REGION[code] ?? "Europe/Berlin";
+    return TIMEZONE_BY_REGION[code] ?? "Europe/Dublin";
 }
 
 export function getRegionFlag(code: string): string {

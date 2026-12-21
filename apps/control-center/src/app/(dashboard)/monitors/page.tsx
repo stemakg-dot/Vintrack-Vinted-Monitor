@@ -11,6 +11,7 @@ import {
 } from "../dashboard/client";
 import { getBannedSellerIds, visibleSellerWhere } from "@/lib/seller-bans";
 import { getFreeProxyPoolHealth } from "@/lib/free-proxy-health";
+import { DEFAULT_REGION } from "@/lib/regions";
 import { getFeatureAccessForUser } from "@/lib/features.server";
 import { normalizeMonitorOnboardingStatus } from "@/lib/monitor-presets";
 import { normalizeNotificationMessageStyle } from "@/lib/notification-message-style";
@@ -131,7 +132,7 @@ export default async function MonitorsPage() {
             catalog_ids: m.catalog_ids ?? null,
             category_labels: await getCategoryLabelsForRegion(
                 m.catalog_ids,
-                m.region ?? "de",
+                m.region ?? DEFAULT_REGION,
             ),
             brand_ids: m.brand_ids ?? null,
             color_ids: m.color_ids ?? null,
@@ -140,9 +141,9 @@ export default async function MonitorsPage() {
             size_id: m.size_id ?? null,
             size_labels: await getSizeLabelsForRegion(
                 m.size_id,
-                m.region ?? "de",
+                m.region ?? DEFAULT_REGION,
             ),
-            region: m.region ?? "de",
+            region: m.region ?? DEFAULT_REGION,
             allowed_countries: m.allowed_countries ?? null,
             min_seller_rating: m.min_seller_rating ?? null,
             min_seller_rating_count: m.min_seller_rating_count ?? null,

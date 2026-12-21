@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"vintrack-worker/internal/database"
+	"vintrack-worker/internal/discord"
 	"vintrack-worker/internal/model"
 )
 
@@ -743,6 +744,9 @@ func itemEnrichmentDeadline(item model.Item) time.Time {
 func (e *Engine) scheduleStrictSellerRetry(job enrichmentJob, fetchErr error) {
 	delays := [...]time.Duration{5 * time.Second, 20 * time.Second, 60 * time.Second}
 	deadline := itemAlertDeadline(job.item)
+	if job.strictAttempt >= len(delays) && e.finishWithUnknownCountry(job) {
+		return
+	}
 	if job.strictAttempt >= len(delays) {
 		// The final chance is scheduled to run right at the deadline. If this
 		// job was already that final chance (readyAt at or past the deadline)
@@ -764,6 +768,9 @@ func (e *Engine) scheduleStrictSellerRetry(job enrichmentJob, fetchErr error) {
 	}
 	next := time.Now().Add(delays[job.strictAttempt])
 	if !next.Before(deadline) {
+		if e.finishWithUnknownCountry(job) {
+			return
+		}
 		if job.alertAfterEnrich {
 			e.recordStaleItemAlert(alertJob{item: job.item, monitor: job.monitor}, "seller_enrichment_stale")
 		}
@@ -859,17 +866,61 @@ func sellerQualityAllowed(item model.Item, monitor model.Monitor) bool {
 		item.SellerRatingCount >= *monitor.MinSellerRatingCount
 }
 
+// sellerCountryAllowed compares the seller's country code exactly with the
+// monitor's countries. A seller whose country could not be checked is
+// allowed: the alert says so, instead of the listing being dropped unseen.
 func sellerCountryAllowed(location string, allowedCountries *string) bool {
 	if !hasCountryFilter(allowedCountries) || strings.TrimSpace(location) == "" {
 		return false
 	}
-
-	location = strings.ToLower(location)
+	if location == discord.UnknownLocation {
+		return true
+	}
+	code := locationCountryCode(location)
 	for _, allowed := range strings.Split(*allowedCountries, ",") {
-		allowed = strings.ToLower(strings.TrimSpace(allowed))
-		if allowed != "" && strings.Contains(location, allowed) {
+		if allowed = normalizeCountryCode(allowed); allowed != "" && allowed == code {
 			return true
 		}
 	}
 	return false
+}
+
+// locationCountryCode reads the code from a location such as "🇮🇪 IE".
+func locationCountryCode(location string) string {
+	fields := strings.Fields(location)
+	if len(fields) == 0 {
+		return ""
+	}
+	return normalizeCountryCode(fields[len(fields)-1])
+}
+
+func normalizeCountryCode(code string) string {
+	code = strings.ToUpper(strings.TrimSpace(code))
+	if code == "GB" {
+		return "UK"
+	}
+	return code
+}
+
+// finishWithUnknownCountry posts a listing whose seller country could not be
+// checked in time, marked as unknown, when the country is the only seller
+// detail the monitor needs. Otherwise it reports whether it did nothing.
+func (e *Engine) finishWithUnknownCountry(job enrichmentJob) bool {
+	if !hasCountryFilter(job.monitor.AllowedCountries) || strings.TrimSpace(job.item.Location) != "" {
+		return false
+	}
+	if hasSellerQualityFilter(job.monitor) && !job.item.SellerRatingAvailable {
+		return false
+	}
+	info := SellerInfo{
+		Region:          discord.UnknownLocation,
+		Rating:          job.item.Rating,
+		RatingStars:     job.item.SellerRating,
+		RatingCount:     job.item.SellerRatingCount,
+		RatingAvailable: job.item.SellerRatingAvailable,
+	}
+	job.cachedInfo = &info
+	log.Printf("[%d] item %d posted with unknown seller country after retries", job.monitor.ID, job.item.ID)
+	e.enrichAndPersist(job)
+	return true
 }

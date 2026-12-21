@@ -286,6 +286,7 @@ func runProxyMaintainer(ctx context.Context, cancel context.CancelFunc, sigChan 
 		store.PruneMonitorRuns(settingInt(store, "MONITOR_RUN_RETENTION_HOURS", 24))
 		store.PruneMonitorRunStats(settingInt(store, "MONITOR_RUN_STATS_RETENTION_DAYS", 90))
 		store.PruneDetectionTelemetry(settingInt(store, "DETECTION_RETENTION_DAYS", 14))
+		store.PruneItems(settingInt(store, "ITEM_RETENTION_DAYS", 0))
 		store.PruneAlertTelemetry(
 			settingInt(store, "ALERT_SUCCESS_RETENTION_DAYS", 7),
 			settingInt(store, "ALERT_FAILURE_RETENTION_DAYS", 30),

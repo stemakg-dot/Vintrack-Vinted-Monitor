@@ -1443,6 +1443,19 @@ func parseAntiKeywords(rawKeywords *string) []string {
 	return keywords
 }
 
+// listedAt turns Vinted's photo upload time into the listing time. Times
+// before Vinted existed or more than an hour ahead are ignored.
+func listedAt(unix int64) time.Time {
+	if unix <= 0 {
+		return time.Time{}
+	}
+	at := time.Unix(unix, 0).UTC()
+	if at.Year() < 2008 || at.After(time.Now().Add(time.Hour)) {
+		return time.Time{}
+	}
+	return at
+}
+
 func (e *Engine) buildItems(m model.Monitor, vItems []model.VintedItem) []model.Item {
 	domain := model.RegionDomain(m.Region)
 	items := make([]model.Item, len(vItems))
@@ -1491,6 +1504,7 @@ func (e *Engine) buildItems(m model.Monitor, vItems []model.VintedItem) []model.
 			SellerLogin: vItem.User.Login,
 			SellerURL:   buildSellerProfileURL(domain, vItem.User.ID, vItem.User.Login),
 			FoundAt:     time.Now(),
+			ListedAt:    listedAt(vItem.Photo.HighResolution.Timestamp),
 		}
 
 		if e != nil && e.fetcher != nil && !e.fetcher.RequiresNetwork() {

@@ -3788,6 +3788,48 @@ func (s *Store) PruneDetectionTelemetry(retentionDays int) {
 	}
 }
 
+// PruneItems deletes found listings older than retentionDays, a batch at a
+// time so one cycle never holds a long lock. 0 or less keeps them forever.
+// Newer duplicates are still caught: a listing returning to a newest-first
+// search after this long is very unusual, and Redis also remembers recent IDs.
+func (s *Store) PruneItems(retentionDays int) {
+	if retentionDays < 1 {
+		return
+	}
+	var totalDeleted int64
+	for batch := 0; batch < monitorRunPruneMaximumBatchesPerCycle; batch++ {
+		result, err := s.db.Exec(`
+			WITH expired AS (
+				SELECT id, monitor_id
+				FROM items
+				WHERE found_at < NOW() - ($1::text || ' days')::interval
+				LIMIT $2
+			)
+			DELETE FROM items AS item
+			USING expired
+			WHERE item.id = expired.id AND item.monitor_id = expired.monitor_id`,
+			retentionDays,
+			monitorRunPruneBatchSize,
+		)
+		if err != nil {
+			log.Printf("item cleanup failed after deleting %d rows: %v", totalDeleted, err)
+			return
+		}
+		deleted, err := result.RowsAffected()
+		if err != nil {
+			log.Printf("item cleanup could not read affected rows: %v", err)
+			return
+		}
+		totalDeleted += deleted
+		if deleted < monitorRunPruneBatchSize {
+			break
+		}
+	}
+	if totalDeleted > 0 {
+		log.Printf("item cleanup deleted %d listings older than %d days", totalDeleted, retentionDays)
+	}
+}
+
 func (s *Store) PruneMonitorRuns(retentionHours int) {
 	if retentionHours < 1 {
 		retentionHours = defaultMonitorRunRetentionHours

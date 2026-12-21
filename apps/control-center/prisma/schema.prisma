@@ -278,7 +278,7 @@ model monitors {
   quiet_hours_end_minute   Int       @default(420)
   quiet_hours_mode         String    @default("pause") @db.VarChar(20)
   quiet_hours_delay_ms     Int       @default(60000)
-  quiet_hours_timezone     String    @default("Europe/Berlin") @db.VarChar(64)
+  quiet_hours_timezone     String    @default("Europe/Dublin") @db.VarChar(64)
   price_min                Int?
   price_max                Int?
   size_id                  String?   @db.Text
@@ -288,7 +288,7 @@ model monitors {
   status_ids               String?   @db.VarChar(500)
   video_game_platform_ids  String?   @db.VarChar(500)
   vinted_extra_params      String?   @db.VarChar(2000)
-  region                   String    @default("de") @db.VarChar(10)
+  region                   String    @default("ie") @db.VarChar(10)
   allowed_countries        String?   @db.VarChar(500)
   min_seller_rating        Float?
   min_seller_rating_count  Int?
@@ -504,7 +504,7 @@ model finance_settings {
   user_id               String    @id
   user                  User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
   base_currency         String    @default("EUR") @db.VarChar(3)
-  time_zone             String    @default("Europe/Berlin") @db.VarChar(64)
+  time_zone             String    @default("Europe/Dublin") @db.VarChar(64)
   fee_presets           Json?
   monthly_goal          Int?
   stale_days            Int       @default(60)

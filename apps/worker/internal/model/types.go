@@ -178,6 +178,9 @@ type Item struct {
 	SellerURL             string    `json:"seller_profile_url,omitempty"`
 	CheckoutStartURL      string    `json:"checkout_start_url,omitempty"`
 	FoundAt               time.Time `json:"found_at"`
+	// ListedAt is when the seller uploaded the main photo, which Vinted sets
+	// when the listing is created. Zero when Vinted did not say.
+	ListedAt time.Time `json:"listed_at,omitempty"`
 }
 
 type MonitorHealth struct {
@@ -379,7 +382,10 @@ type VintedPrice struct {
 }
 
 type VintedPhoto struct {
-	Url string `json:"url"`
+	Url            string `json:"url"`
+	HighResolution struct {
+		Timestamp int64 `json:"timestamp,omitempty"`
+	} `json:"high_resolution,omitempty"`
 }
 
 type VintedUserDetailResponse struct {

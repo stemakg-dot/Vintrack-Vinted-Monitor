@@ -153,7 +153,30 @@ func formatPriceMinor(value int64, currencyCode string) string {
 	if value < 0 {
 		value = 0
 	}
-	return fmt.Sprintf("%d.%02d %s", value/100, value%100, strings.ToUpper(strings.TrimSpace(currencyCode)))
+	return DisplayPrice(fmt.Sprintf("%d.%02d %s", value/100, value%100, strings.ToUpper(strings.TrimSpace(currencyCode))))
+}
+
+var currencySymbols = map[string]string{"EUR": "€", "GBP": "£", "USD": "$"}
+
+// DisplayPrice turns a stored price such as "12.00 EUR" into "€12.00".
+// Other currencies and anything it does not recognise are left as they are.
+func DisplayPrice(price string) string {
+	amount, currency, ok := strings.Cut(strings.TrimSpace(price), " ")
+	if !ok {
+		return price
+	}
+	symbol, known := currencySymbols[strings.ToUpper(strings.TrimSpace(currency))]
+	if !known || amount == "" || strings.ContainsAny(amount, " ") {
+		return price
+	}
+	return symbol + amount
+}
+
+// UnknownLocation is shown when the seller's country could not be checked.
+const UnknownLocation = "❔ Unknown"
+
+func locationValue(item model.Item) string {
+	return fallbackText(item.Location, UnknownLocation)
 }
 
 func SendPayloadAttempt(ctx context.Context, webhookURL string, payload interface{}) model.AlertDeliveryResult {
@@ -293,8 +316,9 @@ func buildCompactFields(item model.Item) []map[string]interface{} {
 		{name: "Brand", value: item.Brand},
 		{name: "Size", value: item.Size},
 		{name: "Condition", value: item.Condition},
-		{name: "Region", value: item.Location},
+		{name: "Region", value: locationValue(item)},
 		{name: "Seller rating", value: item.Rating},
+		{name: "Listed", value: listedValue(item)},
 	}
 
 	fields := make([]map[string]interface{}, 0, len(values))
@@ -424,11 +448,9 @@ func buildFields(item model.Item) []map[string]interface{} {
 			"name": "Brand", "value": item.Brand, "inline": true,
 		})
 	}
-	if item.Location != "" {
-		fields = append(fields, map[string]interface{}{
-			"name": "Location", "value": item.Location, "inline": true,
-		})
-	}
+	fields = append(fields, map[string]interface{}{
+		"name": "Location", "value": locationValue(item), "inline": true,
+	})
 	if item.Rating != "" {
 		fields = append(fields, map[string]interface{}{
 			"name": "Seller rating", "value": item.Rating, "inline": true,
@@ -437,6 +459,11 @@ func buildFields(item model.Item) []map[string]interface{} {
 	if item.SellerLogin != "" {
 		fields = append(fields, map[string]interface{}{
 			"name": "Seller", "value": "@" + item.SellerLogin, "inline": true,
+		})
+	}
+	if listed := listedValue(item); listed != "" {
+		fields = append(fields, map[string]interface{}{
+			"name": "Listed", "value": listed, "inline": true,
 		})
 	}
 	if !item.FoundAt.IsZero() {
@@ -448,10 +475,19 @@ func buildFields(item model.Item) []map[string]interface{} {
 	return fields
 }
 
+// listedValue is the listing's upload time as a live Discord timestamp.
+func listedValue(item model.Item) string {
+	if item.ListedAt.IsZero() {
+		return ""
+	}
+	return fmt.Sprintf("<t:%d:R>", item.ListedAt.Unix())
+}
+
 func itemPriceValue(item model.Item) string {
-	priceValue := fmt.Sprintf("**%s**", fallbackText(item.Price, "Unknown"))
+	price := DisplayPrice(fallbackText(item.Price, "Unknown"))
+	priceValue := fmt.Sprintf("**%s**", price)
 	if item.TotalPrice != "" && item.TotalPrice != item.Price {
-		priceValue = fmt.Sprintf("**%s**\n%s total", fallbackText(item.Price, "Unknown"), item.TotalPrice)
+		priceValue = fmt.Sprintf("**%s**\n%s total", price, DisplayPrice(item.TotalPrice))
 	}
 	return priceValue
 }

@@ -8,6 +8,9 @@ services:
   github-rewards-scheduler:
     profiles: ["production"]
 
+  discord-bot:
+    profiles: ["production"]
+
   proxy-maintainer:
     profiles: ["production"]
 
@@ -54,7 +57,7 @@ services:
     mem_limit: ${DEV_VINTED_SERVICE_MEM_LIMIT:-96m}
 
   webhook-catcher:
-    image: ghcr.io/jakobaiodev/vintrack-vinted-monitor/control-center:latest
+    image: vintrack-custom/control-center:local
     container_name: vintrack_webhook_catcher
     command:
       - node

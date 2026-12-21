@@ -9,7 +9,7 @@ import (
 	"vintrack-worker/internal/model"
 )
 
-const defaultQuietHoursTimezone = "Europe/Berlin"
+const defaultQuietHoursTimezone = "Europe/Dublin"
 
 // Go does not cache time.LoadLocation, and with the embedded tzdata every call
 // re-reads and inflates the zoneinfo archive. Quiet-hours checks run several
