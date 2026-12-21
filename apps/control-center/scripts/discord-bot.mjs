@@ -69,16 +69,34 @@ async function callDashboard(discordUserId, action, args) {
 async function start() {
     const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
-    client.once(Events.ClientReady, async (ready) => {
+    client.once(Events.ClientReady, (ready) => {
+        log(`signed in as ${ready.user.tag}`);
         const rest = new REST().setToken(token);
         const route = guildId
             ? Routes.applicationGuildCommands(ready.application.id, guildId)
             : Routes.applicationCommands(ready.application.id);
-        await rest.put(route, { body: COMMANDS });
-        log(
-            `ready as ${ready.user.tag}`,
-            guildId ? "(server commands)" : "(global commands)",
-        );
+        // Keep trying until the commands are registered, so inviting the bot
+        // or fixing the server ID later works without a restart.
+        const register = async () => {
+            try {
+                await rest.put(route, { body: COMMANDS });
+                log(
+                    `ready: /monitor commands registered`,
+                    guildId ? "(in your server)" : "(in every server)",
+                );
+            } catch (error) {
+                const hint = /Missing Access|Unknown Guild/i.test(
+                    String(error?.message),
+                )
+                    ? " - add the bot to the server with the applications.commands scope, and check DISCORD_BOT_GUILD_ID"
+                    : "";
+                log(
+                    `could not register commands, retrying in 1 minute: ${error?.message ?? error}${hint}`,
+                );
+                setTimeout(register, 60_000);
+            }
+        };
+        register();
     });
 
     client.on(Events.InteractionCreate, async (interaction) => {
