@@ -44,9 +44,6 @@ services:
       - E2E_TEST_USER_EMAIL=admin@vintrack.test
 
   control-center-migrate:
-    build:
-      args:
-        NEXT_BUILD_CPUS: ${DEV_NEXT_BUILD_CPUS:-2}
     cpus: ${DEV_MIGRATE_CPUS:-1.0}
 
   vinted-service:

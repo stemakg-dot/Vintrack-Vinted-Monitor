@@ -36,7 +36,10 @@ git pull --ff-only
 echo "==> 3/5 Get the images"
 docker compose config --quiet
 docker compose pull caddy postgres redis
-docker compose build
+# One image at a time: building them together can exhaust a small server's memory.
+docker compose build control-center
+docker compose build worker
+docker compose build vinted-service
 
 echo "==> 4/5 Apply database migrations"
 docker compose up --no-deps --force-recreate --abort-on-container-exit \

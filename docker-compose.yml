@@ -153,6 +153,7 @@ services:
   github-rewards-scheduler:
     profiles: ["github-rewards"]
     image: vintrack-custom/control-center:local
+    pull_policy: never
     container_name: vintrack_github_rewards_scheduler
     command: ["node", "scripts/github-rewards-scheduler.mjs"]
     environment:
@@ -167,6 +168,7 @@ services:
 
   discord-bot:
     image: vintrack-custom/control-center:local
+    pull_policy: never
     container_name: vintrack_discord_bot
     command: ["node", "scripts/discord-bot.mjs"]
     environment:
@@ -184,10 +186,9 @@ services:
     restart: unless-stopped
 
   control-center-migrate:
-    build:
-      context: ./apps/control-center
-      dockerfile: Dockerfile
+    # Uses the image built for control-center, so it is only built once.
     image: vintrack-custom/control-center:local
+    pull_policy: never
     container_name: vintrack_migrate
     command: ["sh", "-c", "npx prisma migrate deploy"]
     environment:
@@ -309,10 +310,9 @@ services:
 
   id-scanner:
     profiles: ["preindex"]
-    build:
-      context: ./apps/worker
-      dockerfile: Dockerfile
+    # Uses the image built for worker.
     image: vintrack-custom/worker:local
+    pull_policy: never
     container_name: vintrack_id_scanner
     environment:
       - WORKER_ROLE=id-scanner
@@ -344,10 +344,9 @@ services:
     restart: unless-stopped
 
   proxy-maintainer:
-    build:
-      context: ./apps/worker
-      dockerfile: Dockerfile
+    # Uses the image built for worker.
     image: vintrack-custom/worker:local
+    pull_policy: never
     container_name: vintrack_proxy_maintainer
     environment:
       - WORKER_ROLE=proxy-maintainer
