@@ -325,14 +325,16 @@ type discoveryMonitorMatcher struct {
 	monitor       model.Monitor
 	query         catalogQueryMatcher
 	antiKeywords  []string
+	ignoredBrands map[string]struct{}
 	bannedSellers map[int64]struct{}
 }
 
 func compileDiscoveryMonitorMatcher(monitor model.Monitor) discoveryMonitorMatcher {
 	matcher := discoveryMonitorMatcher{
-		monitor:      monitor,
-		query:        compileCatalogQueryMatcher(monitor.Query),
-		antiKeywords: parseAntiKeywords(monitor.AntiKeywords),
+		monitor:       monitor,
+		query:         compileCatalogQueryMatcher(monitor.Query),
+		antiKeywords:  parseAntiKeywords(monitor.AntiKeywords),
+		ignoredBrands: parseIgnoredBrands(monitor.IgnoredBrands),
 	}
 	if len(monitor.BannedSellerIDs) > 0 {
 		banned := make(map[int64]struct{}, len(monitor.BannedSellerIDs))
@@ -372,6 +374,9 @@ func (m discoveryMonitorMatcher) matches(item model.VintedItem) bool {
 				return false
 			}
 		}
+	}
+	if brandIgnored(item.BrandTitle, m.ignoredBrands) {
+		return false
 	}
 	if m.bannedSellers != nil && item.User.ID != 0 {
 		if _, banned := m.bannedSellers[item.User.ID]; banned {

@@ -15,6 +15,7 @@ import { SavedDiscordWebhookSelect } from "@/components/monitors/saved-discord-w
 import { Label } from "@/components/ui/label";
 import { CategoryPicker } from "@/components/monitors/category-picker";
 import { BrandPicker } from "@/components/monitors/brand-picker";
+import { IgnoredBrandsInput } from "@/components/monitors/ignored-brands-input";
 import { SizePicker } from "@/components/monitors/size-picker";
 import { RegionPicker } from "@/components/monitors/region-picker";
 import { CountryFilterPicker } from "@/components/monitors/country-filter-picker";
@@ -114,6 +115,7 @@ export default function NewMonitorPage() {
         string[]
     >([]);
     const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+    const [ignoredBrands, setIgnoredBrands] = useState<string[]>([]);
     const [selectedColors, setSelectedColors] = useState<string[]>([]);
     const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
     const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
@@ -186,6 +188,7 @@ export default function NewMonitorPage() {
         setTitleOnly(false);
         setAntiKeywordCount(0);
         setSelectedBrands([]);
+        setIgnoredBrands([]);
         setSelectedCategories([]);
         setSelectedCategoryLabels([]);
         setSelectedSizes([]);
@@ -1043,6 +1046,38 @@ export default function NewMonitorPage() {
                                         Only listings assigned to one of these
                                         Vinted brands are included. Listings
                                         without a brand are excluded.
+                                    </p>
+                                </div>
+                            </ActiveFilterField>
+
+                            <ActiveFilterField
+                                active={ignoredBrands.length > 0}
+                                summary={formatFilterCount(
+                                    ignoredBrands.length,
+                                    "ignored brand",
+                                )}
+                                testId="ignored-brands-filter-field"
+                            >
+                                <div className="space-y-2">
+                                    <Label
+                                        htmlFor="ignored_brands"
+                                        className="text-[13px]"
+                                    >
+                                        Ignore Brands{" "}
+                                        <span className="text-muted-foreground font-normal">
+                                            (optional)
+                                        </span>
+                                    </Label>
+                                    <IgnoredBrandsInput
+                                        name="ignored_brands"
+                                        value={ignoredBrands}
+                                        onChange={setIgnoredBrands}
+                                    />
+                                    <p className="text-muted-foreground text-[12px]">
+                                        Listings from these brands are skipped.
+                                        Type any brand name. Capitals and
+                                        punctuation don&apos;t matter, and
+                                        listings without a brand are kept.
                                     </p>
                                 </div>
                             </ActiveFilterField>

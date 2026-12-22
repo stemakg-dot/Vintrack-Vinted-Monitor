@@ -15,6 +15,12 @@ This copy is set up for one person in Ireland. It differs from upstream in these
   after the retries, the alert is sent marked ❔ Unknown rather than dropped.
 - Alerts show when the listing was uploaded ("Listed"), taken from the main photo's upload time.
 
+## Ignored brands
+
+- Each monitor can skip listings from chosen brands: **Ignore Brands** on the monitor form,
+  or `ignore_brands` / `unignore_brands` on `/monitor edit`.
+- Whole brand names are compared, ignoring capitals, accents and punctuation. Listings without a brand are kept.
+
 ## Lighter for one person
 
 - Redis keeps at most 128 MB (`REDIS_MAXMEMORY`), in a 192 MB container.
@@ -39,7 +45,7 @@ The bot only answers Discord accounts that sign in to this Vintrack. Replies are
 | `/monitor feed` | The newest listings found, for all monitors or one |
 | `/monitor pause`, `/monitor resume` | Stop or start a monitor, with the dashboard's limits |
 | `/monitor add` | A new monitor from a Vinted search link |
-| `/monitor edit` | Change the name, search link, speed, prices, skip words, Irish sellers only, alerts or webhook |
+| `/monitor edit` | Change the name, search link, speed, prices, skip words, ignored brands, Irish sellers only, alerts or webhook |
 | `/monitor delete` | Delete a monitor; needs `confirm: True` |
 
 `/monitor add` copies the proxy setting from your newest monitor. If that monitor has a webhook, it copies that too. Make your first monitor on the dashboard.

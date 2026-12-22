@@ -33,6 +33,10 @@ import {
 import { getMonitorPriceRangeValidationError } from "@/lib/monitor-price";
 import { VIDEO_GAME_PLATFORM_CATALOG_ID } from "@/lib/video-game-platforms";
 import {
+    getIgnoredBrandsValidationError,
+    normalizeIgnoredBrands,
+} from "@/lib/monitor-ignored-brands";
+import {
     getMonitorAntiKeywordsValidationError,
     normalizeMonitorAntiKeywords,
 } from "@/lib/monitor-anti-keywords";
@@ -181,6 +185,9 @@ export async function createMonitor(
     const antiKeywords = normalizeMonitorAntiKeywords(
         formData.get("anti_keywords"),
     );
+    const ignoredBrands = normalizeIgnoredBrands(
+        formData.get("ignored_brands"),
+    );
     const queryDelayMs = normalizeQueryDelayMs(formData.get("query_delay_ms"));
     const quietHours = normalizeQuietHours(formData, queryDelayMs);
     const priceMin = formData.get("price_min")
@@ -215,7 +222,8 @@ export async function createMonitor(
     const queryValidationError =
         getMonitorQueryValidationError(normalizedQuery);
     const antiKeywordsValidationError =
-        getMonitorAntiKeywordsValidationError(antiKeywords);
+        getMonitorAntiKeywordsValidationError(antiKeywords) ??
+        getIgnoredBrandsValidationError(ignoredBrands);
     const priceRangeValidationError = getMonitorPriceRangeValidationError(
         priceMin,
         priceMax,
@@ -278,6 +286,7 @@ export async function createMonitor(
                 query: normalizedQuery,
                 title_only: titleOnly,
                 anti_keywords: antiKeywords,
+                ignored_brands: ignoredBrands,
                 query_delay_ms: queryDelayMs,
                 quiet_hours_enabled: quietHours.enabled,
                 quiet_hours_start_minute: quietHours.startMinute,
@@ -797,6 +806,9 @@ export async function updateMonitor(id: number, formData: FormData) {
     const antiKeywords = normalizeMonitorAntiKeywords(
         formData.get("anti_keywords"),
     );
+    const ignoredBrands = normalizeIgnoredBrands(
+        formData.get("ignored_brands"),
+    );
     const queryDelayMs = normalizeQueryDelayMs(formData.get("query_delay_ms"));
     const quietHours = normalizeQuietHours(formData, queryDelayMs);
     const priceMin = formData.get("price_min")
@@ -834,7 +846,8 @@ export async function updateMonitor(id: number, formData: FormData) {
         getMonitorQueryValidationError(normalizedQuery);
     if (queryValidationError) throw new Error(queryValidationError);
     const antiKeywordsValidationError =
-        getMonitorAntiKeywordsValidationError(antiKeywords);
+        getMonitorAntiKeywordsValidationError(antiKeywords) ??
+        getIgnoredBrandsValidationError(ignoredBrands);
     if (antiKeywordsValidationError) {
         throw new Error(antiKeywordsValidationError);
     }
@@ -922,6 +935,7 @@ export async function updateMonitor(id: number, formData: FormData) {
                     query: normalizedQuery,
                     title_only: titleOnly,
                     anti_keywords: antiKeywords,
+                ignored_brands: ignoredBrands,
                     query_delay_ms: queryDelayMs,
                     quiet_hours_enabled: quietHours.enabled,
                     quiet_hours_start_minute: quietHours.startMinute,
@@ -1000,6 +1014,9 @@ export async function updateMonitorAndReturn(
     const antiKeywords = normalizeMonitorAntiKeywords(
         formData.get("anti_keywords"),
     );
+    const ignoredBrands = normalizeIgnoredBrands(
+        formData.get("ignored_brands"),
+    );
     const queryDelayMs = normalizeQueryDelayMs(formData.get("query_delay_ms"));
     const quietHours = normalizeQuietHours(formData, queryDelayMs);
     const priceMin = formData.get("price_min")
@@ -1034,7 +1051,8 @@ export async function updateMonitorAndReturn(
     const queryValidationError =
         getMonitorQueryValidationError(normalizedQuery);
     const antiKeywordsValidationError =
-        getMonitorAntiKeywordsValidationError(antiKeywords);
+        getMonitorAntiKeywordsValidationError(antiKeywords) ??
+        getIgnoredBrandsValidationError(ignoredBrands);
     const priceRangeValidationError = getMonitorPriceRangeValidationError(
         priceMin,
         priceMax,
@@ -1136,6 +1154,7 @@ export async function updateMonitorAndReturn(
                 query: normalizedQuery,
                 title_only: titleOnly,
                 anti_keywords: antiKeywords,
+                ignored_brands: ignoredBrands,
                 query_delay_ms: queryDelayMs,
                 quiet_hours_enabled: quietHours.enabled,
                 quiet_hours_start_minute: quietHours.startMinute,

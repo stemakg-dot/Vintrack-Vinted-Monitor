@@ -1,3 +1,4 @@
+import { parseIgnoredBrands } from "@/lib/monitor-ignored-brands";
 import { db } from "@/lib/db";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -284,6 +285,7 @@ export default async function MonitorPage({
 
                         {(monitor.catalog_ids ||
                             monitor.brand_ids ||
+                            monitor.ignored_brands ||
                             monitor.color_ids ||
                             monitor.status_ids ||
                             monitor.video_game_platform_ids ||
@@ -336,6 +338,17 @@ export default async function MonitorPage({
                                             {label}
                                         </span>
                                     ))}
+                                {parseIgnoredBrands(monitor.ignored_brands).map(
+                                    (brand) => (
+                                        <span
+                                            key={`ignored-brand-${brand}`}
+                                            className="inline-flex items-center rounded-md border border-red-200 bg-red-50 px-1.5 py-0.5 text-[10px] font-medium text-red-700 line-through dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400"
+                                            title={`Listings from ${brand} are skipped`}
+                                        >
+                                            {brand}
+                                        </span>
+                                    ),
+                                )}
                                 {monitor.color_ids &&
                                     getColorLabels(monitor.color_ids).map(
                                         (label) => (

@@ -141,6 +141,18 @@ export const COMMANDS = [
                             "Words that hide a listing, comma separated (none clears them)",
                     },
                     {
+                        type: STRING,
+                        name: "ignore_brands",
+                        description:
+                            "Brands to skip, comma separated (added to the list)",
+                    },
+                    {
+                        type: STRING,
+                        name: "unignore_brands",
+                        description:
+                            "Brands to stop skipping, comma separated (all clears the list)",
+                    },
+                    {
                         type: BOOLEAN,
                         name: "ireland_only",
                         description: "Only post sellers in Ireland",
@@ -266,7 +278,7 @@ export const HELP = [
     "`/monitor feed` — the newest listings found",
     "`/monitor pause` / `/monitor resume` — stop or start a monitor",
     "`/monitor add` — add a monitor from a Vinted search link",
-    "`/monitor edit` — change name, link, speed, prices, skip words, Irish sellers only, alerts or webhook",
+    "`/monitor edit` — change name, link, speed, prices, skip words, ignored brands, Irish sellers only, alerts or webhook",
     "`/monitor delete` — delete a monitor",
     "Replies are only visible to you.",
 ].join("\n");
@@ -303,6 +315,7 @@ export function formatResult(action, result) {
                 `Search: ${monitor.query ? safe(monitor.query, 200) : "no search words"} · Vinted ${safe(monitor.region.toUpperCase(), 5)}`,
                 `Price: ${priceRange(monitor)} · Checks ${speedLabel(monitor.query_delay_ms)}`,
                 `Sellers: ${countries(monitor)}`,
+                `Ignored brands: ${monitor.ignored_brands ? safe(monitor.ignored_brands.replaceAll(",", ", "), 300) : "none"}`,
                 `Skip words: ${monitor.anti_keywords ? safe(monitor.anti_keywords, 200) : "none"}`,
                 `Alerts: ${monitor.notifications_enabled === false ? "off" : "on"} · Webhook: ${monitor.has_webhook ? "set" : "none"}`,
                 `Last check: ${lastRun(monitor.last_run)}`,

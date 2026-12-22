@@ -272,6 +272,7 @@ model monitors {
   query                    String    @db.Text
   title_only               Boolean   @default(false)
   anti_keywords            String?   @db.Text
+  ignored_brands           String?   @db.Text
   query_delay_ms           Int       @default(1500)
   quiet_hours_enabled      Boolean   @default(false)
   quiet_hours_start_minute Int       @default(0)

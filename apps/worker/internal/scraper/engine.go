@@ -1072,7 +1072,11 @@ func (e *Engine) MonitorTask(ctx context.Context, m model.Monitor) {
 		}
 
 		alertItems, antiBlockedCount := filterAntiKeywordItems(newItems, m.AntiKeywords)
+		alertItems, brandBlockedCount := filterIgnoredBrandItems(alertItems, m.IgnoredBrands)
 		alertItems, sellerBlockedCount := filterBannedSellerItems(alertItems, m.BannedSellerIDs)
+		if brandBlockedCount > 0 {
+			log.Printf("[%d] skipped %d new items due to ignored brands", m.ID, brandBlockedCount)
+		}
 		if antiBlockedCount > 0 {
 			log.Printf("[%d] skipped %d new items due to anti keywords", m.ID, antiBlockedCount)
 		}

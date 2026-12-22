@@ -130,6 +130,7 @@ test("show never prints a webhook link", () => {
             price_max: 25,
             allowed_countries: "ie",
             anti_keywords: null,
+            ignored_brands: "Shein,Primark",
             notifications_enabled: true,
             has_webhook: true,
             last_run: null,
@@ -145,6 +146,7 @@ test("show never prints a webhook link", () => {
     assert.match(text, /up to €25 · Checks every minute/);
     assert.match(text, /🇮🇪 Irish sellers only/);
     assert.match(text, /Webhook: set/);
+    assert.match(text, /Ignored brands: Shein, Primark/);
     assert.match(text, /HTTP 403/);
     assert.doesNotMatch(text, /discord\.com\/api\/webhooks/);
 });

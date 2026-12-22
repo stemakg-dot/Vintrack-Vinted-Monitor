@@ -35,6 +35,7 @@ type Monitor struct {
 	Query                 string
 	TitleOnly             bool
 	AntiKeywords          *string
+	IgnoredBrands         *string
 	QueryDelayMs          int
 	QuietHoursEnabled     bool
 	QuietHoursStartMinute int

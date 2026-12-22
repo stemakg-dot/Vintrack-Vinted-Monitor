@@ -15,6 +15,10 @@ import {
     getMonitorAntiKeywordsValidationError,
     normalizeMonitorAntiKeywords,
 } from "@/lib/monitor-anti-keywords";
+import {
+    changeIgnoredBrands,
+    getIgnoredBrandsValidationError,
+} from "@/lib/monitor-ignored-brands";
 import { normalizeQueryDelayMs } from "@/lib/monitor-delay";
 import { getMonitorPriceRangeValidationError } from "@/lib/monitor-price";
 import {
@@ -46,6 +50,7 @@ const MONITOR_SUMMARY = {
     price_min: true,
     price_max: true,
     anti_keywords: true,
+    ignored_brands: true,
     allowed_countries: true,
     discord_webhook: true,
     webhook_active: true,
@@ -480,6 +485,20 @@ async function edit(userId: string, args: Args) {
         if (error) throw new BotError(error);
         data.anti_keywords = normalized || null;
         changed.push("skip words");
+    }
+    // Adds to the list, so one brand can be ignored without retyping the rest.
+    const ignoreBrands = text(args.ignore_brands, 10_000);
+    const unignoreBrands = text(args.unignore_brands, 10_000);
+    if (ignoreBrands || unignoreBrands) {
+        const normalized = changeIgnoredBrands(
+            monitor.ignored_brands,
+            ignoreBrands,
+            unignoreBrands,
+        );
+        const error = getIgnoredBrandsValidationError(normalized);
+        if (error) throw new BotError(error);
+        data.ignored_brands = normalized;
+        changed.push("ignored brands");
     }
     const irelandOnly = optionalBoolean(args.ireland_only);
     if (irelandOnly !== undefined) {
